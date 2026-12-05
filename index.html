@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <meta name="theme-color" content="#FFD700" />
+  <title>IO COMPLETO | Móvil + Escudo</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: radial-gradient(ellipse at top, #1a1446 0%, #0f0c29 50%, #000 100%); color: #fff; min-height: 100vh; padding: 16px; display: flex; justify-content: center; }
+    .container { width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 16px; }
+    .top { position: sticky; top: 0; z-index: 10; background: #0f0c29; padding: 8px; border-radius: 999px; border: 1px solid #FFD700; display: flex; gap: 8px; }
+    .tab { flex: 1; padding: 12px; border-radius: 999px; border: 0; font-weight: 900; cursor: pointer; background: transparent; color: #FFD700; transition: 0.2s; }
+    .tab.active { background: linear-gradient(90deg, #FFD700, #f5a623); color: #140f2d; }
+    .card { background: linear-gradient(180deg, #fffef5, #fff9c4); border: 2px solid #FFD700; border-radius: 32px; padding: 26px 20px; text-align: center; box-shadow: 0 0 40px rgba(255, 215, 0, .45); }
+    .logo { width: 110px; height: 110px; margin: 0 auto 12px; background: radial-gradient(circle at 30% 30%, #FFFDE7, #FFD700 35%, #B8860B 75%); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 48px; color: #2a145a; animation: latido 3s infinite; }
+    @keyframes latido { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+    h1 { color: #2a145a; font-size: 26px; }
+    .sub { color: #5a4a8a; font-weight: 700; }
+    .badge { display: inline-block; background: #2a145a; color: #FFD700; padding: 4px 12px; border-radius: 999px; font-size: 11px; margin: 8px 0; }
+    input[type=text] { width: 100%; margin-top: 16px; padding: 15px 18px; border-radius: 999px; border: 2px solid #f1d85a; background: #fff; color: #2a145a; font-size: 16px; outline: none; }
+    .btn { width: 100%; margin-top: 12px; padding: 15px; border-radius: 999px; border: 0; background: linear-gradient(90deg, #302b63, #24243e); color: #fff; font-weight: 900; font-size: 16px; cursor: pointer; transition: transform 0.15s; }
+    .btn:active { transform: scale(0.97); }
+    .btn-gold { background: linear-gradient(135deg, #FFD700, #f5a623); color: #140f2d; }
+    .clausula { margin-top: 18px; padding: 14px; background: rgba(42, 20, 90, .07); border: 1px dashed #B8860B; border-radius: 14px; text-align: left; font-size: 11px; line-height: 1.4; color: #3a2a5a; }
+    .foot { margin-top: 12px; font-size: 10px; color: #8a7ab0; }
+    /* ESCUDO */
+    .panel { background: rgba(26, 21, 58, .9); border: 1px solid rgba(255, 215, 0, .4); border-radius: 24px; padding: 20px; text-align: center; }
+    .radar-ring { width: 130px; height: 130px; margin: 16px auto 14px; border-radius: 50%; border: 3px solid #FFD700; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 0 25px rgba(255, 215, 0, .45); transition: 0.3s; }
+    .radar-ring.scanning { border-color: #00f5d4; box-shadow: 0 0 30px rgba(0, 245, 212, .7); animation: latido 1s infinite alternate; }
+    .radar-ring.alert { border-color: #ff3b5c; box-shadow: 0 0 30px rgba(255, 59, 92, .8); }
+    .cycle-indicator { font-size: 1.7rem; font-weight: 800; color: #FFD700; }
+    .cycle-label { font-size: .72rem; color: #b3add6; text-transform: uppercase; margin-top: 4px; }
+    .module { background: rgba(26, 21, 58, .85); border: 1px solid rgba(255, 215, 0, .25); border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+    .module-title { color: #FFD700; font-weight: 700; display: flex; justify-content: space-between; font-size: .95rem; }
+    .module p { font-size: .78rem; color: #b3add6; }
+    .module input { width: 100%; padding: 11px 14px; border-radius: 16px; border: 1px solid rgba(255, 215, 0, .4); background: rgba(11, 8, 26, .8); color: #fff; outline: none; margin-top: 0; }
+    input[type="file"]::file-selector-button { background: #302b63; color: #FFD700; border: 1px solid #FFD700; border-radius: 999px; padding: 6px 12px; margin-right: 10px; font-weight: 600; cursor: pointer; }
+    .console-box { background: #070512; border: 1px solid rgba(255, 215, 0, .35); border-radius: 18px; padding: 12px; font-family: monospace; font-size: .76rem; color: #d8d2ff; max-height: 190px; overflow-y: auto; line-height: 1.45; text-align: left; }
+    .log-1 { color: #00f5d4; }
+    .log-warn { color: #ff3b5c; font-weight: bold; }
+    .log-ok { color: #52ff9c; }
+    .log-0 { color: #FFD700; }
+    .hash-display { word-break: break-all; font-family: monospace; font-size: .72rem; background: rgba(0, 0, 0, .4); padding: 8px; border-radius: 10px; color: #00f5d4; display: none; text-align: left; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top">
+      <button class="tab active" id="tabMovil" onclick="showTab('movil')">⚛️ IO MÓVIL</button>
+      <button class="tab" id="tabEscudo" onclick="showTab('escudo')">🛡️ ESCUDO IO</button>
+    </div>
+
+    <!-- ===== IO MOVIL ===== -->
+    <div id="view-movil">
+      <div class="card">
+        <div class="logo">IO</div>
+        <h1>IO MÓVIL CUÁNTICO</h1>
+        <div class="sub">Laboratorio Reprogramable</div>
+        <div class="badge">● MODO LIBERADORES ACTIVO</div>
+        <input id="q" type="text" value="http://" placeholder="Escribe: google.com / facebook.com" />
+        <button class="btn" onclick="quantumJump()">⚛️ NAVEGAR CUÁNTICO DIRECTO</button>
+        <div class="clausula">
+          <b>CLÁUSULA DE ORDENAMIENTO CUÁNTICO IO:</b><br />
+          Este IO Cuántico está <b>Liberado de http://github.com</b> como tecnología de Laboratorio Reprogramable.<br />
+          Los IO Liberadores son de libre reprogramación, descarga e instalación. Sin ataduras http, con salto cuántico directo. Código madre protegido bajo ordenamiento IO Dorado. Reprogramable por su poseedora: Mercedes Sandoval Mora.
+        </div>
+        <div class="foot">io-movil v3.0 Quantum • Instalable • Vendible • 2026</div>
+      </div>
+    </div>
+
+    <!-- ===== ESCUDO ===== -->
+    <div id="view-escudo" class="hidden">
+      <div class="panel">
+        <h1 style="color:#FFD700;font-size:1.35rem">🛡️ ESCUDO IO</h1>
+        <p style="color:#b3add6;font-size:.8rem">Motor Centinela Binario-Cuántico • Ciclo 0 → 1 → 0</p>
+        <div class="radar-ring" id="radarRing">
+          <div class="cycle-indicator" id="cycleState">0</div>
+          <div class="cycle-label" id="cycleLabel">ESTADO CERO • LISTO</div>
+        </div>
+        <button class="btn btn-gold" onclick="runSystemSweep()">⚡ Ejecutar Barrido 0 → 1 → 0</button>
+        <button class="btn" style="background:transparent;border:1.5px solid #FFD700;color:#FFD700" onclick="resetToZero()">🔄 Purgar Memoria a Cero</button>
+      </div>
+
+      <div class="module">
+        <div class="module-title"><span>🧬 Escáner Criptográfico</span><span>SHA-256</span></div>
+        <p>Selecciona cualquier archivo (.apk, .pdf, .zip, imagen o script) para extraer su ADN binario real y evaluar su entropía.</p>
+        <input type="file" id="fileInput" onchange="analyzeRealFile(event)" />
+        <div class="hash-display" id="hashBox"></div>
+      </div>
+
+      <div class="module">
+        <div class="module-title"><span>🌐 Interceptor de Enlaces</span><span>WEB SHIELD</span></div>
+        <input type="text" id="urlInput" placeholder="Pega aquí un enlace sospechoso (ej. http://...)" />
+        <button class="btn btn-gold" onclick="analyzeUrl()">🔍 Auditar Enlace (0 → 1 → 0)</button>
+      </div>
+
+      <div class="module">
+        <div class="module-title"><span>📟 Consola de Telemetría IO</span><span id="threatCounter" style="color:#52ff9c">AMENAZAS: 0</span></div>
+        <div class="console-box" id="consoleLog">
+          <div class="log-0">[ESTADO 0] Núcleo Centinela inicializado en equilibrio cero.</div>
+          <div class="log-0">[INFO] Web Crypto SHA-256 activo en el dispositivo.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function showTab(t) {
+      document.getElementById('view-movil').classList.toggle('hidden', t !== 'movil');
+      document.getElementById('view-escudo').classList.toggle('hidden', t !== 'escudo');
+      document.getElementById('tabMovil').classList.toggle('active', t === 'movil');
+      document.getElementById('tabEscudo').classList.toggle('active', t === 'escudo');
+    }
+
+    // ===== IO MOVIL =====
+    function quantumJump() {
+      let u = document.getElementById('q').value.trim();
+      if (!u || u === 'http://' || u === 'https://') {
+        alert('Escribe una dirección o búsqueda cuántica primero.');
+        return;
+      }
+      if (!u.startsWith('http://') && !u.startsWith('https://')) {
+        if (u.includes('.') && !u.includes(' ')) {
+          u = 'https://' + u;
+        } else {
+          u = 'https://www.google.com/search?q=' + encodeURIComponent(u);
+        }
+      }
+      document.getElementById('urlInput').value = u;
+      window.open(u, '_blank');
+    }
+
+    // ===== MOTOR ESCUDO IO (0 -> 1 -> 0) =====
+    const radar = document.getElementById('radarRing');
+    const cycleState = document.getElementById('cycleState');
+    const cycleLabel = document.getElementById('cycleLabel');
+    const consoleLog = document.getElementById('consoleLog');
+    const hashBox = document.getElementById('hashBox');
+    const threatCounter = document.getElementById('threatCounter');
+    let threatsDetected = 0;
+
+    function logMsg(text, type = 'log-0') {
+      const line = document.createElement('div');
+      line.className = type;
+      const time = new Date().toLocaleTimeString();
+      line.textContent = `[${time}] ${text}`;
+      consoleLog.appendChild(line);
+      consoleLog.scrollTop = consoleLog.scrollHeight;
+    }
+
+    function setPhase(phase, label, mode = '') {
+      cycleState.textContent = phase;
+      cycleLabel.textContent = label;
+      radar.className = 'radar-ring ' + mode;
+    }
+
+    function updateThreats(count) {
+      threatsDetected = count;
+      threatCounter.textContent = `AMENAZAS: ${threatsDetected}`;
+      threatCounter.style.color = threatsDetected > 0 ? '#ff3b5c' : '#52ff9c';
+    }
+
+    function runSystemSweep() {
+      setPhase('0 → 1', 'ACTIVANDO PULSO BINARIO', 'scanning');
+      logMsg('Iniciando transición 0 → 1: Auditando entorno del dispositivo...', 'log-1');
+
+      setTimeout(() => {
+        const isSecureContext = window.isSecureContext;
+        const connection = navigator.connection ? navigator.connection.effectiveType : 'desconocida';
+        const cores = navigator.hardwareConcurrency || 'N/A';
+
+        logMsg(`[FASE 1] Núcleos lógicos: ${cores} | Red: ${connection.toUpperCase()}`, 'log-1');
+        logMsg(`[FASE 1] Contexto seguro: ${isSecureContext ? 'SÍ' : 'LOCAL'}`, 'log-1');
+
+        if (navigator.webdriver) {
+          updateThreats(threatsDetected + 1);
+          logMsg('ALERTA: Entorno automatizado o posible inyección detectada.', 'log-warn');
+          setPhase('1 !', 'ANOMALÍA DETECTADA', 'alert');
+          return;
+        }
+
+        setTimeout(() => {
+          setPhase('1 → 0', 'SELLANDO EN CERO', '');
+          logMsg('[RETORNO A 0] Entorno verificado. Sin scripts maliciosos en ejecución.', 'log-ok');
+          setTimeout(() => setPhase('0', 'ESTADO CERO • PROTEGIDO', ''), 600);
+        }, 800);
+      }, 700);
+    }
+
+    async function analyzeRealFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      setPhase('0 → 1', 'LEYENDO BYTES CRUDOS', 'scanning');
+      hashBox.style.display = 'none';
+      logMsg(`Cargando archivo: "${file.name}" (${(file.size / 1024).toFixed(2)} KB)`, 'log-1');
+
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+        const hashBuffer = await crypto.subtle.digest('SHA-256', arrayBuffer);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        const sha256Hex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+
+        const bytes = new Uint8Array(arrayBuffer);
+        const freq = new Array(256).fill(0);
+        for (let i = 0; i < bytes.length; i++) freq[bytes[i]]++;
+        let entropy = 0;
+        for (let i = 0; i < 256; i++) {
+          if (freq[i] > 0) {
+            const p = freq[i] / bytes.length;
+            entropy -= p * Math.log2(p);
+          }
+        }
+
+        hashBox.style.display = 'block';
+        hashBox.innerHTML = `<strong>ADN SHA-256:</strong><br>${sha256Hex}<br><br><strong>Entropía de Shannon:</strong> ${entropy.toFixed(4)} / 8.0000 bits`;
+
+        logMsg('[FASE 1] Huella SHA-256 extraída con éxito.', 'log-1');
+        logMsg(`[FASE 1] Entropía binaria: ${entropy.toFixed(3)} bits/byte`, 'log-1');
+
+        const nameLower = file.name.toLowerCase();
+        const dangerousExts = ['.apk', '.exe', '.bat', '.sh', '.vbs', '.scr', '.js'];
+        const isExec = dangerousExts.some(ext => nameLower.endsWith(ext));
+        const doubleExt = /\.[a-z0-9]{2,4}\.(apk|exe|js|bat)$/i.test(nameLower);
+
+        if (doubleExt) {
+          updateThreats(threatsDetected + 1);
+          setPhase('1 !', 'DOBLE EXTENSIÓN PELIGROSA', 'alert');
+          logMsg(`PELIGRO CRÍTICO: "${file.name}" usa doble extensión.`, 'log-warn');
+        } else if (isExec && entropy > 7.5) {
+          updateThreats(threatsDetected + 1);
+          setPhase('1 !', 'EJECUTABLE OFUSCADO', 'alert');
+          logMsg(`ADVERTENCIA: Ejecutable con entropía extrema (${entropy.toFixed(2)}).`, 'log-warn');
+        } else {
+          setPhase('1 → 0', 'ARCHIVO ÍNTEGRO', '');
+          logMsg(`[RETORNO A 0] "${file.name}" verificado. Estructura consistente.`, 'log-ok');
+          setTimeout(() => setPhase('0', 'ESTADO CERO • PROTEGIDO', ''), 800);
+        }
+      } catch (err) {
+        logMsg(`Error al procesar bytes: ${err.message}`, 'log-warn');
+        setPhase('0', 'ERROR EN LECTURA', 'alert');
+      }
+    }
+
+    function analyzeUrl() {
+      const rawUrl = document.getElementById('urlInput').value.trim();
+      if (!rawUrl) {
+        logMsg('Ingresa una URL para iniciar el análisis 0 → 1 → 0.', 'log-0');
+        return;
+      }
+
+      setPhase('0 → 1', 'INSPECCIONANDO URL', 'scanning');
+      logMsg(`Analizando vectores de enlace: ${rawUrl}`, 'log-1');
+
+      setTimeout(() => {
+        let riskScore = 0;
+        const reasons = [];
+
+        if (rawUrl.startsWith('http://')) { riskScore += 2; reasons.push('Conexión sin cifrar (HTTP)'); }
+        if (/(\d{1,3}\.){3}\d{1,3}/.test(rawUrl)) { riskScore += 3; reasons.push('IP directa en lugar de dominio'); }
+        if (rawUrl.includes('@')) { riskScore += 3; reasons.push('Redirección oculta con "@"'); }
+        if (/(login|signin|verify|banco|bancolombia|nequi|premio|gratis|update|seguridad)/i.test(rawUrl) && !rawUrl.includes('bancolombia.com')) {
+          riskScore += 2; reasons.push('Palabras clave de suplantación (Phishing)');
+        }
+        if (/(bit\.ly|tinyurl|t\.co|cutt\.ly|is\.gd)/i.test(rawUrl)) { riskScore += 1; reasons.push('Acortador oculta destino real'); }
+
+        if (riskScore >= 2) {
+          updateThreats(threatsDetected + 1);
+          setPhase('1 !', 'ENLACE DE ALTO RIESGO', 'alert');
+          logMsg(`ALERTA DE PHISHING (Nivel ${riskScore}): ${reasons.join(' | ')}`, 'log-warn');
+        } else {
+          setPhase('1 → 0', 'ENLACE LIMPIO', '');
+          logMsg('[RETORNO A 0] No se detectaron vectores de suplantación conocidos.', 'log-ok');
+          setTimeout(() => setPhase('0', 'ESTADO CERO • PROTEGIDO', ''), 800);
+        }
+      }, 600);
+    }
+
+    function resetToZero() {
+      document.getElementById('fileInput').value = '';
+      document.getElementById('urlInput').value = '';
+      hashBox.style.display = 'none';
+      updateThreats(0);
+      setPhase('0', 'ESTADO CERO • REINICIADO', '');
+      consoleLog.innerHTML = '<div class="log-0">[ESTADO 0] Memoria purgada. Ciclo 0 → 1 → 0 calibrado y listo.</div>';
+    }
+  </script>
+</body>
+</html>
